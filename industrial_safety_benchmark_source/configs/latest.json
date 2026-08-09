@@ -1,0 +1,138 @@
+{
+  "dataset": {
+    "name": "DsLMF",
+    "format": "coco_multi",
+    "root": "/path/to/dataset",
+    "class_names": [
+      "person", "helmet", "towline", "large_coal", "shearer",
+      "walking", "sitting", "standing", "operation", "stoop",
+      "lean_against", "tumble", "climb_over",
+      "hydraulic_support_guard_plate_90",
+      "hydraulic_support_guard_plate_60_90",
+      "hydraulic_support_guard_plate_00_30",
+      "hydraulic_support_guard_plate_90_120",
+      "hydraulic_support_guard_plate_30_60",
+      "hydraulic_support_guard_plate_00",
+      "hydraulic_support_guard_plate_abnormal",
+      "hydraulic_support_guard_plate_90_abnormal"
+    ],
+    "sources": [
+      {
+        "name": "coal_miner",
+        "root": "coal_miner_data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017",
+        "label_map": {"Coal miner": "person"}
+      },
+      {
+        "name": "mine_safety_helmet",
+        "root": "mine_safety_helmet_data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017",
+        "label_map": {"Mine_Safety_Helmet": "helmet"}
+      },
+      {
+        "name": "miner_behavior",
+        "root": "miner_behavior _data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017",
+        "label_map": {"lean against": "lean_against", "climb over": "climb_over"}
+      },
+      {
+        "name": "towline",
+        "root": "towline_data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017"
+      },
+      {
+        "name": "large_coal",
+        "root": "large_coal_data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017"
+      },
+      {
+        "name": "hydraulic_support_guard_plate",
+        "root": "hydraulic_support_guard_plate _data2023_coco",
+        "annotation_pattern": "annotations/instances_{split}2017.json",
+        "images_pattern": "{split}2017",
+        "label_map": {"Shearer": "shearer"}
+      }
+    ]
+  },
+  "graph": {
+    "spatial_margin": 0.03,
+    "association_min_score": 0.25,
+    "body_parts": [],
+    "ppe": ["helmet"]
+  },
+  "safety": {
+    "requirements": {},
+    "direct_hazards": {
+      "tumble": {
+        "type": "worker_fall",
+        "severity": "high",
+        "rule": "an explicitly annotated tumble indicates a worker-fall event",
+        "reason": "the annotated worker fall may indicate injury and requires an immediate safety response",
+        "remediation": "stop work and assist the fallen worker"
+      },
+      "climb_over": {
+        "type": "unsafe_crossing",
+        "severity": "high",
+        "rule": "an explicitly annotated climb-over action is an unsafe obstacle crossing",
+        "reason": "climbing over an obstacle in the mine creates fall and contact hazards",
+        "remediation": "stop the climb and use the designated safe route"
+      },
+      "large_coal": {
+        "type": "oversized_coal",
+        "severity": "high",
+        "rule": "an explicitly annotated large-coal object is an oversized-coal hazard",
+        "reason": "oversized coal can obstruct material flow and damage conveying or crushing equipment",
+        "remediation": "stop the affected equipment and remove or break the oversized coal"
+      },
+      "hydraulic_support_guard_plate_abnormal": {
+        "type": "guard_plate_abnormality",
+        "severity": "high",
+        "rule": "an explicitly annotated abnormal guard plate is an equipment-state hazard",
+        "reason": "the abnormal hydraulic support guard plate may reduce support or protection effectiveness",
+        "remediation": "isolate and inspect the abnormal hydraulic support guard plate"
+      },
+      "hydraulic_support_guard_plate_90_abnormal": {
+        "type": "guard_plate_abnormality",
+        "severity": "high",
+        "rule": "an explicitly annotated abnormal 90-degree guard plate is an equipment-state hazard",
+        "reason": "the abnormal hydraulic support guard plate may reduce support or protection effectiveness",
+        "remediation": "isolate and inspect the abnormal hydraulic support guard plate"
+      }
+    },
+    "minimum_rule_confidence": 0.55
+  },
+  "qa": {
+    "categories": [
+      "perception", "counting", "spatial", "compliance",
+      "compositional", "causal", "counterfactual"
+    ],
+    "max_per_category_per_image": 2,
+    "seed": 42
+  },
+  "vlm": {
+    "max_image_side": 1280,
+    "jpeg_quality": 85,
+    "max_qa_per_image": 4,
+    "temperature": 0.1,
+    "max_tokens": 4096,
+    "timeout_seconds": 180,
+    "max_retries": 3
+  },
+  "llm": {
+    "batch_size": 10,
+    "max_questions_per_image": 4,
+    "temperature": 0.2,
+    "max_tokens": 8192,
+    "timeout_seconds": 180,
+    "max_retries": 3
+  },
+  "verification": {
+    "require_visual_evidence": true,
+    "reject_duplicate_questions": true
+  }
+}

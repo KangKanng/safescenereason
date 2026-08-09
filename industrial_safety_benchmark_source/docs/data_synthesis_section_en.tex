@@ -1,0 +1,54 @@
+\section{Data Synthesis with Executable Safety Scene Graphs}
+\label{sec:data-synthesis}
+
+To construct an industrial-safety visual question answering dataset with reliable answers and traceable reasoning, we develop a synthesis pipeline that treats detection annotations as visual facts, safety rules as reasoning constraints, and executable programs as answer generators. The pipeline consists of seven stages: annotation parsing, scene graph construction, semantic augmentation, safety-rule inference, question--answer synthesis, linguistic rewriting, and automatic verification. Its central principle is to separate factual inference from language generation. All reference answers are obtained by executing programs over structured scene graphs. A vision--language model (VLM) is used only to supplement open-ended semantics such as attributes, actions, and relations, while a large language model (LLM) is used only to diversify question wording. Neither model is allowed to directly modify the reference answers. This design retains the semantic coverage and linguistic diversity offered by generative models while reducing label corruption caused by model hallucinations.
+
+\subsection{Annotation Normalization and Object Scene Graph Construction}
+
+Given an image $I$ and its detection annotations, we first normalize annotations from different datasets, provided in either YOLO or COCO format, into an object set
+\begin{equation}
+    \mathcal{O}=\{o_i=(c_i,b_i,a_i,u_i)\}_{i=1}^{N},
+\end{equation}
+where $c_i$ and $b_i$ denote the category and absolute-coordinate bounding box of object $o_i$, respectively, and $a_i$ and $u_i$ denote its attribute and action sets. For each object, we additionally compute the center of its bounding box and its area relative to the image. An initial geometric relation set $\mathcal{R}_{\mathrm{geo}}$ is then constructed, including \texttt{left\_of}, \texttt{above}, \texttt{part\_of}, and \texttt{associated\_with} relations.
+
+To avoid ambiguous spatial relations caused by overlapping objects, a horizontal or vertical relation is introduced only when neither bounding box is highly contained in the other and the distance between their centers exceeds a margin proportional to the image width or height. Body parts and personal protective equipment (PPE) are associated with individual persons using bounding-box containment and normalized center distance. Specifically, the association score between an object $o_i$ and a person $p_j$ is defined as
+\begin{equation}
+    s(o_i,p_j)=0.75\,\mathrm{IoA}(b_i,b_j)
+    +0.25\max\left(0,1-3d_{ij}\right),
+\end{equation}
+where $\mathrm{IoA}$ measures the fraction of the object box contained in the person box, and $d_{ij}$ is the normalized distance between their centers. The relation is retained only when $s(o_i,p_j)$ exceeds an association threshold, thereby providing explicit visual grounding for subsequent person-level safety assessment.
+
+During the optional semantic-augmentation stage, the VLM receives the image and existing object information and supplements the graph with object attributes, actions, and a restricted set of semantic relations. It may also propose candidate question specifications. To constrain the freedom of the open-ended model, the pipeline accepts only predefined relation types, such as a person wearing PPE, a person holding or using a tool, and proximity between objects. Every proposed relation must reference existing graph objects and include a confidence score and model provenance. Relations with invalid role combinations, out-of-range confidence values, or references to nonexistent objects are discarded. The augmented scene graph is denoted by $G=(\mathcal{O},\mathcal{R}_{\mathrm{geo}}\cup\mathcal{R}_{\mathrm{sem}})$.
+
+\subsection{Safety-Rule Inference}
+
+We apply declarative rules to the scene graph to derive person-level safety states and hazardous events. For a PPE rule $r=(c_{\mathrm{body}},c_{\mathrm{ppe}})$, the system retrieves the visible body part and the required protective equipment associated with the same person. Given a minimum rule-confidence threshold $\tau$, the state of a rule is defined using three-valued logic:
+\begin{equation}
+q_r(p)=
+\begin{cases}
+\texttt{present}, & s_{\mathrm{ppe}}\geq\tau,\\
+\texttt{missing}, & s_{\mathrm{ppe}}<\tau\ \land\ s_{\mathrm{body}}\geq\tau,\\
+\texttt{unknown}, & \text{otherwise}.
+\end{cases}
+\end{equation}
+This formulation adopts a conservative criterion for missing PPE. An undetected item is considered a violation only when the corresponding body part is visible and confidently associated with the person. If the body part is not visible or the association evidence is insufficient, the state remains \texttt{unknown} rather than being treated as a violation. A person is classified as non-compliant if at least one applicable item is \texttt{missing}; as compliant if no item is missing and at least one rule can be evaluated; and as unknown otherwise.
+
+In addition to PPE requirements, dataset-specific rules map explicitly annotated hazardous states---such as worker falls, unsafe obstacle crossing, oversized coal, and abnormal hydraulic-support guard plates---to hazard types, severity levels, causes, and corrective actions. The scope of the safety rules therefore remains consistent with the annotation capability of each source dataset. In particular, the pipeline does not merge unrelated frames across dataset subsets or infer safety conclusions from facts that are not annotated.
+
+\subsection{Executable Question--Answer Synthesis}
+
+Questions are synthesized from question--program pairs $(q,z)$, where $q$ is a natural-language question and $z$ is an executable program. Executing $z$ on graph $G$ produces a structured result, which is converted into the reference answer by a deterministic rendering function $h(\cdot)$:
+\begin{equation}
+    y=h\!\left(\operatorname{Exec}(z,G)\right).
+\end{equation}
+The pipeline covers seven fundamental capability categories: (1) \emph{perception}, which determines whether an object category is present; (2) \emph{counting}, which counts instances of a specified category; (3) \emph{spatial reasoning}, which evaluates unambiguous left--right and above--below relations; (4) \emph{compliance assessment}, which determines person- or scene-level safety status from visible evidence; (5) \emph{compositional reasoning}, which jointly reasons over persons, body parts, PPE, and safety rules to identify violations; (6) \emph{causal reasoning}, which explains the rule-based cause of an identified hazard; and (7) \emph{counterfactual reasoning}, which re-evaluates a violation after hypothetically adding PPE or applying a corrective action. Semantic augmentation can additionally produce attribute, action, and relation questions, but their programs are restricted to the validated \texttt{attribute\_has}, \texttt{action\_has}, and \texttt{relation} operators.
+
+Each synthesized sample stores not only the image, question, and answer, but also its executable program, step-by-step reasoning trace, evidence identifiers, category, difficulty, and generation provenance. To reduce template-induced bias, candidate ordering is determined by the image identifier and a fixed random seed, and the number of questions from each category is bounded for every image. When the candidate pool permits, both positive and negative instances are selected for binary questions. The LLM may subsequently paraphrase a question without access to, or permission to modify, its program, evidence, reasoning result, or answer. The original wording and model provenance are retained for auditing.
+
+\subsection{Automatic Verification and Quality Control}
+
+Every candidate must pass a unified set of hard verification gates before entering the final dataset. First, the system re-executes the program on the corresponding scene graph and requires the replayed answer to exactly match the stored answer. Second, every evidence identifier must refer to an object, relation, hazard node, or image-level evidence item in the current graph, ensuring visual grounding. For VLM-synthesized questions, the verifier additionally checks whether the linguistic content is aligned with the attribute, action, or relation predicate used by the program.
+
+The verifier also checks identifier uniqueness, leakage of internal object identifiers into question text, answer non-emptiness, consistency between negative answers and reasoning traces, the necessity of visual information, and duplicate questions within the same image. A candidate is written to the final dataset only if all required checks are satisfied.
+
+The pipeline preserves the intermediate JSONL artifact from every stage, including parsed annotations, object graphs, semantically augmented graphs, safety graphs, candidate questions, paraphrased questions, and per-sample verification reports. Each final sample can therefore be traced backward from its natural-language question to its executable program, safety rule, visual evidence, and original detection annotation. In the current full run on the SH17 validation split, the pipeline processes 1,620 images and produces 21,791 candidate question--answer pairs with VLM augmentation and LLM paraphrasing enabled. Of these candidates, 20,481 pass all verification gates, corresponding to a retention rate of $94.0\%$. Among the retained samples, 13,062 are linguistically paraphrased, yielding a paraphrase coverage of $63.78\%$. These figures describe the construction outcome of the current pipeline instance rather than human-evaluation results.

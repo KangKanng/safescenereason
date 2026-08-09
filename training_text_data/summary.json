@@ -1,0 +1,46 @@
+{
+  "test_set": "evaluation/bench.json",
+  "candidate_count": 12010,
+  "retained_no_cot": 8990,
+  "retained_cot": 8968,
+  "no_cot_train": 8810,
+  "no_cot_validation": 180,
+  "cot_train": 8783,
+  "cot_validation": 185,
+  "excluded": {
+    "test_doc_id": 2193,
+    "test_id": 821,
+    "duplicate_question": 1,
+    "duplicate_id": 5
+  },
+  "retained_by_source": {
+    "accident_multifigure_fallback": 1553,
+    "csb_single_all": 3514,
+    "face_v4_t080": 194,
+    "safety_multifigure": 3350,
+    "safety_single_fallback": 379
+  },
+  "cot_by_source": {
+    "accident_multifigure_fallback": 1553,
+    "csb_single_all": 3514,
+    "face_v4_t080": 194,
+    "safety_multifigure": 3328,
+    "safety_single_fallback": 379
+  },
+  "missing_reasoning_before_recovery": {
+    "safety_multifigure": 31,
+    "csb_single_all": 5603,
+    "face_v4_t080": 211
+  },
+  "missing_reasoning_after_recovery": {
+    "safety_multifigure": 22
+  },
+  "answer_distribution": {
+    "A": 1329,
+    "C": 1903,
+    "D": 1284,
+    "B": 4474
+  },
+  "image_count": 17157,
+  "dataset_sha256": "35c0253f4976b0401e96322a92ee0bf798113925b7acb03d32488bc474232972"
+}

@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+evaluation_data_1k/images
+evaluation_data_1k/bench_sample_200.json

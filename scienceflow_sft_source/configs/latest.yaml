@@ -1,0 +1,133 @@
+run:
+  output_dir: ../runs/cdc_face_image_caption_kimi_relay_v4_t080_test
+  resume: true
+
+multifigure:
+  # All figures are assessed, but at most eight admitted figures are sent to
+  # the joint selection request to control visual context size.
+  max_candidate_images: 8
+  max_selected_images: 4
+
+init:
+  data_dir: ../../data/cdc_face_image_caption
+  prompt_snapshot: true
+  snapshot_image_base64: false
+  default_language: en
+  api_max_retries: 6
+  api_base_delay: 10.0
+
+models:
+  kimi_k2_6_relay:
+    api_key_env: RELAY_API_KEY
+    base_url_env: RELAY_BASE_URL
+    model_env: RELAY_MODEL
+    base_url: ${RELAY_BASE_URL:-https://api.example.com/v1}
+    model: ${RELAY_MODEL:-kimi-k2.6}
+    stream: false
+    allow_nonstream_fallback: true
+    timeout: 300
+    temperature: 0.1
+    max_tokens: 8192
+    enable_thinking: false
+    reasoning_effort: high
+
+operators:
+  assess_figure:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.0
+    max_tokens: 2048
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    reasoning_effort: minimal
+  select_figure_set:
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 4096
+    stream: false
+    enable_thinking: false
+  generate_multifigure_qa:
+    model_profile: kimi_k2_6_relay
+    temperature: 0.3
+    max_tokens: 8192
+    stream: false
+    enable_thinking: false
+  judge_multifigure_qa:
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 4096
+    stream: false
+    enable_thinking: false
+  extract_evidence:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 8192
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    reasoning_effort: high
+  induce_rrels:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 8192
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    reasoning_effort: high
+  compose_path:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 8192
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    # The caller sends thinking: {type: disabled}; reasoning_effort is omitted
+    # from the request whenever thinking is explicitly disabled.
+    reasoning_effort: minimal
+  generate_sft_qa:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.3
+    max_tokens: 8192
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    reasoning_effort: low
+  judge_quality:
+    enabled: true
+    model_profile: kimi_k2_6_relay
+    temperature: 0.1
+    max_tokens: 8192
+    stream: false
+    allow_nonstream_fallback: true
+    enable_thinking: false
+    reasoning_effort: minimal
+  text_only_shortcut:
+    model_profile: kimi_k2_6_relay
+    temperature: 0.0
+    max_tokens: 1024
+    stream: false
+    enable_thinking: false
+
+judge:
+  max_retries: 2
+  accept_threshold: 0.78
+  dimension_floor: 0.6
+  factual_correctness_floor: 0.8
+  difficulty_floor: 0.8
+  minimum_visual_facts: 2
+  minimum_solution_steps: 3
+
+text_only_shortcut:
+  enabled: true
+  confidence_threshold: 0.80
+
+generation:
+  local_max_retries: 2
+
+compose:
+  local_max_retries: 2

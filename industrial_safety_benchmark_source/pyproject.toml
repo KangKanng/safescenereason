@@ -1,0 +1,16 @@
+[project]
+name = "industrial-safety-benchmark"
+version = "0.1.0"
+description = "Programmatic industrial-safety reasoning VQA benchmark pipeline"
+requires-python = ">=3.10"
+dependencies = ["pillow>=10.0"]
+
+[project.scripts]
+isbench = "industrial_safety_benchmark.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/industrial_safety_benchmark"]
