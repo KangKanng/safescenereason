@@ -1,12 +1,12 @@
-# AAAI Supplementary Source Code
+# Industrial Safety Benchmark Source Code
 
-This archive contains the anonymized core implementation of the industrial
+This directory contains the core implementation of the industrial
 safety reasoning VQA benchmark pipeline.
 
 ## Contents
 
 - `src/industrial_safety_benchmark/`: benchmark construction and verification.
-- `configs/latest.json`: latest anonymized submission configuration.
+- `configs/latest.json`: latest pipeline configuration.
 - `tests/`: core pipeline tests.
 - `docs/`: data-synthesis method descriptions.
 - `pyproject.toml`: environment specification.

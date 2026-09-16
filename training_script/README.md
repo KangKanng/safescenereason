@@ -1,6 +1,6 @@
 # SFT Training Script
 
-This package contains the anonymized training launcher used for the CDC safety
+This package contains the training launcher used for the CDC safety
 SFT experiments.
 
 Provide the model and dataset locations through environment variables:

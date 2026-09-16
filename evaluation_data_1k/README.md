@@ -1,4 +1,4 @@
-# Anonymized Evaluation Dataset
+# Evaluation Dataset
 
 This directory contains `bench.json` with all 1,000 evaluation records and
 `bench_sample_200.json`, a deterministic inspection subset selecting every

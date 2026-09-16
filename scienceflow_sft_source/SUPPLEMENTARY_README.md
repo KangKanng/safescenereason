@@ -1,13 +1,12 @@
-# AAAI Supplementary Source Code
+# ScienceFlow SFT Source Code
 
-This archive contains the source code required to inspect and reproduce the
-ScienceFlow SFT data-construction pipeline described in the accompanying
-submission.
+This directory contains the source code required to inspect and reproduce the
+ScienceFlow SFT data-construction pipeline.
 
 ## Contents
 
 - `run_scienceflow_sft.py`: command-line entry point.
-- `configs/latest.yaml`: the latest anonymized submission configuration.
+- `configs/latest.yaml`: the latest pipeline configuration.
 - `dataflow/`: configuration, model-routing, sample-loading, and prompt utilities.
 - `domain/`: typed pipeline data models.
 - `operators/`: pipeline stages and validation logic.

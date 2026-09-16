@@ -1,19 +1,18 @@
-# AAAI Supplementary Submission Package
+# SafeSceneReason
 
-This directory collects the anonymized code and text data prepared for
-supplementary review.
+This repository contains source code and text data for safety reasoning
+benchmarks and supervised fine-tuning (SFT).
 
 ## Contents
 
 - `scienceflow_sft_source/`: core ScienceFlow SFT construction source code.
 - `industrial_safety_benchmark_source/`: core industrial-safety benchmark code.
-- `training_script/`: anonymized SFT training launcher.
+- `training_script/`: SFT training launcher.
 - `evaluation_data_1k/`: full `bench.json`, a 200-record inspection subset,
   and the subset's compressed images.
 - `training_text_data/`: COT and no-COT training/validation JSONL files.
-- `MANIFEST.sha256`: SHA-256 checksums for every included file.
 
-The source-code packages contain only their latest anonymized configuration and
+The source-code packages contain only their latest configuration and
 exclude utility scripts. Dataset and script paths are portable placeholders or
 relative references.
 
